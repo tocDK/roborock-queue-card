@@ -33,7 +33,7 @@ export const FLOOR_PLAN_AREAS = [
   '"garage garage entre depot voksen sove"',
   '"garage garage kokken kokken walkin sove"',
   '"toke bornebad kokken kokken walkin kontor"',
-  '"toke multi kokken kokken walkin kontor"',
+  '"toke multi spise spise stue stue"',
   '"ida multi spise spise stue stue"',
   '"ida multi terrasse terrasse stue stue"',
 ].join('\n');
