@@ -1,0 +1,65 @@
+/**
+ * Pure model for the plantegning (floor-plan) room picker + heatmap.
+ * Layout, room↔area map, and freshness logic — no Lit / DOM dependency.
+ */
+
+export type Freshness = 'ok' | 'warn' | 'bad';
+
+/** HA room name → CSS grid-area id (the house's real layout, locked from the mock). */
+export const ROOM_AREA: Record<string, string> = {
+  'Tokes værelse': 'toke',
+  'Idas værelse': 'ida',
+  'Køkken': 'kokken',
+  'Walk in': 'walkin',
+  'Voksenbad': 'voksen',
+  'Soveværelse': 'sove',
+  'Entre': 'entre',
+  'Depot': 'depot',
+  'Børnebad': 'bornebad',
+  'Kontor': 'kontor',
+  'Multirum': 'multi',
+  'Spise stue': 'spise',
+  'Stue': 'stue',
+};
+
+/** Rooms shown for context but never cleaned (grey, non-selectable). */
+export const CONTEXT_ROOMS: Record<string, string> = {
+  'Garage': 'garage',
+  'Terrasse': 'terrasse',
+};
+
+/** grid-template-areas for the floor plan (6 columns). */
+export const FLOOR_PLAN_AREAS = [
+  '"garage garage entre depot voksen sove"',
+  '"garage garage kokken kokken walkin sove"',
+  '"toke bornebad kokken kokken walkin kontor"',
+  '"toke multi kokken kokken walkin kontor"',
+  '"ida multi spise spise stue stue"',
+  '"ida multi terrasse terrasse stue stue"',
+].join('\n');
+
+const MS_PER_DAY = 86_400_000;
+
+/** Whole days since an ISO timestamp, or null if missing/unparseable. */
+export function daysSince(lastCleanedIso: string | undefined, now: Date): number | null {
+  if (!lastCleanedIso) return null;
+  const t = new Date(lastCleanedIso).getTime();
+  if (Number.isNaN(t)) return null;
+  return Math.floor((now.getTime() - t) / MS_PER_DAY);
+}
+
+/** Effective cadence (days) for a room: per-room override, else global, else 7. */
+export function effectiveCadence(
+  room: string,
+  cadenceAttr: { global_days?: number; overrides?: Record<string, number> } | undefined,
+): number {
+  return cadenceAttr?.overrides?.[room] ?? cadenceAttr?.global_days ?? 7;
+}
+
+/** Freshness bucket from days-since vs. cadence. Never-cleaned (null) is worst. */
+export function freshnessClass(days: number | null, cadence: number): Freshness {
+  if (days === null) return 'bad';
+  if (days >= cadence) return 'bad';
+  if (days >= cadence / 2) return 'warn';
+  return 'ok';
+}
