@@ -37,6 +37,12 @@ const translations: Record<string, Record<string, string>> = {
     'rooms.yesterday': 'I går',
     'rooms.today': 'I dag',
 
+    // Needs attention (kiosk Trænger list)
+    'needs.title': 'Trænger',
+    'needs.all_clean': 'Alt er rent',
+    'needs.start': 'Start',
+    'needs.starting': 'Starter…',
+
     // Queue panel
     'queue.title': 'Rengøringskø',
     'queue.default_mode': 'Standardtilstand for nye rum',
@@ -221,6 +227,12 @@ const translations: Record<string, Record<string, string>> = {
     'rooms.ago_days': '{0}d ago',
     'rooms.yesterday': 'Yesterday',
     'rooms.today': 'Today',
+
+    // Needs attention (kiosk Trænger list)
+    'needs.title': 'Needs cleaning',
+    'needs.all_clean': 'All clean',
+    'needs.start': 'Start',
+    'needs.starting': 'Starting…',
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',

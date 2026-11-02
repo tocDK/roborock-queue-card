@@ -9,12 +9,15 @@ import type { HomeAssistant } from 'custom-card-helpers';
 import { RoborockQueueCardConfig, QueueStep, StepProgress, QueueProgress } from './types';
 import { CARD_VERSION, getModeLabel, MODE_ICONS } from './const';
 import { setLanguage, t } from './localize';
+import { computeNeedsAttention, daysSinceLabel, NeedsAttentionRoom } from './needs-attention';
 
 interface ProgressCardConfig {
   type: string;
   entity: string;
   queue_sensor: string;
   language?: string;
+  needs_attention_days?: number;
+  needs_attention_limit?: number;
 }
 
 @customElement('roborock-queue-progress')
@@ -57,6 +60,20 @@ export class RoborockQueueProgress extends LitElement {
     return this._getQueueState() === 'paused';
   }
 
+  private _getNeedsAttention(): NeedsAttentionRoom[] {
+    const map = (this.hass?.states[this._config?.queue_sensor]?.attributes
+      ?.room_last_cleaned as Record<string, string>) ?? {};
+    return computeNeedsAttention(map, new Date(), {
+      thresholdDays: this._config.needs_attention_days ?? 7,
+      limit: this._config.needs_attention_limit ?? 5,
+    });
+  }
+
+  private async _handleStartRoom(room: string): Promise<void> {
+    // Wired up in the next task; no-op for now.
+    void room;
+  }
+
   private _formatMinutes(seconds: number): string {
     return `${Math.round(seconds / 60)}`;
   }
@@ -76,8 +93,20 @@ export class RoborockQueueProgress extends LitElement {
     setLanguage(lang);
 
     const state = this._getQueueState();
-    if (state === 'idle') return nothing;
 
+    return html`
+      <ha-card>
+        <div class="header">
+          <span>${t('progress.header') || 'STØVSUGER'}</span>
+          <span class="version">v${CARD_VERSION}</span>
+        </div>
+        ${state !== 'idle' ? this._renderRunning() : nothing}
+        ${this._renderNeedsAttention()}
+      </ha-card>
+    `;
+  }
+
+  private _renderRunning() {
     const steps = this._getSteps();
     const progress = this._getProgress();
     const queueProgress = this._getQueueProgress();
@@ -100,12 +129,6 @@ export class RoborockQueueProgress extends LitElement {
     const clampedPct = Math.min(progressPct, 99);
 
     return html`
-      <ha-card>
-        <div class="header">
-          <span>${t('progress.header') || 'STØVSUGER'}</span>
-          <span class="version">v${CARD_VERSION}</span>
-        </div>
-
         <!-- Current step + progress -->
         ${(() => {
           const activeStep = progress
@@ -175,7 +198,28 @@ export class RoborockQueueProgress extends LitElement {
           <ha-icon .icon=${paused ? 'mdi:play' : 'mdi:pause'} style="--mdc-icon-size: 18px;"></ha-icon>
           ${paused ? t('controls.resume') : t('controls.pause')}
         </button>
-      </ha-card>
+    `;
+  }
+
+  private _renderNeedsAttention() {
+    const rooms = this._getNeedsAttention();
+    const fmt = (key: string, ...args: (string | number)[]) =>
+      t(key).replace('{0}', String(args[0] ?? ''));
+    return html`
+      <div class="needs-attention">
+        <div class="needs-header">${t('needs.title')}</div>
+        ${rooms.length === 0
+          ? html`<div class="needs-empty">${t('needs.all_clean')}</div>`
+          : rooms.map(r => html`
+              <div class="needs-row">
+                <span class="needs-room">${r.room}</span>
+                <span class="needs-ago">${daysSinceLabel(r.days, fmt)}</span>
+                <button class="needs-start" @click=${() => this._handleStartRoom(r.room)}>
+                  ${t('needs.start')}
+                </button>
+              </div>
+            `)}
+      </div>
     `;
   }
 
@@ -305,6 +349,58 @@ export class RoborockQueueProgress extends LitElement {
       .pause-btn.paused {
         background: color-mix(in srgb, var(--label-badge-green, #43a047) 15%, var(--card-background-color, #fff));
         color: var(--label-badge-green, #43a047);
+      }
+      .needs-attention {
+        margin-top: 4px;
+        padding-top: 12px;
+        border-top: 1px solid var(--divider-color, rgba(255, 255, 255, 0.1));
+      }
+      .needs-header {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--secondary-text-color);
+        margin-bottom: 8px;
+      }
+      .needs-empty {
+        font-size: 13px;
+        color: var(--secondary-text-color);
+      }
+      .needs-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+      }
+      .needs-room {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--primary-text-color);
+      }
+      .needs-ago {
+        font-size: 13px;
+        color: var(--secondary-text-color);
+      }
+      .needs-start {
+        border: none;
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: color-mix(in srgb, var(--primary-color, #2196f3) 15%, var(--card-background-color, #fff));
+        color: var(--primary-color, #2196f3);
+      }
+      .needs-start:active {
+        transform: scale(0.97);
+      }
+      .needs-start:disabled {
+        opacity: 0.6;
+        cursor: default;
       }
     `;
   }
