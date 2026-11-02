@@ -45,6 +45,12 @@ const translations: Record<string, Record<string, string>> = {
     'queue.next': 'Næste',
     'queue.more_in_queue': '+{0} mere i kø',
 
+    // Floor plan (plantegning)
+    'floorplan.not_cleaned': 'rengøres ikke',
+    'floorplan.other_rooms': 'Andre rum',
+    'floorplan.never': 'Aldrig',
+    'stats.coming': 'Statistik kommer her',
+
     // Queue panel
     'queue.title': 'Rengøringskø',
     'queue.default_mode': 'Standardtilstand for nye rum',
@@ -237,6 +243,12 @@ const translations: Record<string, Record<string, string>> = {
     'needs.starting': 'Starting…',
     'queue.next': 'Next',
     'queue.more_in_queue': '+{0} more in queue',
+
+    // Floor plan (plantegning)
+    'floorplan.not_cleaned': 'not cleaned',
+    'floorplan.other_rooms': 'Other rooms',
+    'floorplan.never': 'Never',
+    'stats.coming': 'Statistics coming here',
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',
