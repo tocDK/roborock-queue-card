@@ -1,5 +1,5 @@
 import { LitElement, html, css, CSSResultGroup, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
 import { RoborockQueueCardConfig, QueueStep, StepProgress, QueueProgress } from '../types';
 import { getModeLabel, MODE_ICONS } from '../const';
@@ -11,6 +11,7 @@ export class RqcQueueControls extends LitElement {
   @property({ attribute: false }) public config!: RoborockQueueCardConfig;
   @property({ type: Array }) public steps: QueueStep[] = [];
   @property({ type: Boolean }) public isPaused: boolean = false;
+  @state() private _pending: string | null = null;
 
   private _getCurrentStepIndex(): number {
     return ( this.steps || []).findIndex((s) => s.status === 'in_progress');
@@ -48,20 +49,35 @@ export class RqcQueueControls extends LitElement {
     return sensorState?.attributes?.pause_reason || null;
   }
 
-  private async _handlePause(): Promise<void> {
-    await this.hass.callService('roborock_mcp', 'queue_pause', {});
+  private async _run(action: string, service: string): Promise<void> {
+    // Optimistic: show a spinner immediately, then run the (slow) service call
+    // in the background so the user sees something is happening.
+    if (this._pending) return;
+    this._pending = action;
+    try {
+      await this.hass.callService('roborock_mcp', service, {});
+    } finally {
+      this._pending = null;
+    }
   }
 
-  private async _handleResume(): Promise<void> {
-    await this.hass.callService('roborock_mcp', 'queue_resume', {});
+  private _handlePause(): Promise<void> {
+    return this._run('pause', 'queue_pause');
+  }
+  private _handleResume(): Promise<void> {
+    return this._run('resume', 'queue_resume');
+  }
+  private _handleSkip(): Promise<void> {
+    return this._run('skip', 'queue_skip');
+  }
+  private _handleCancel(): Promise<void> {
+    return this._run('cancel', 'queue_cancel');
   }
 
-  private async _handleSkip(): Promise<void> {
-    await this.hass.callService('roborock_mcp', 'queue_skip', {});
-  }
-
-  private async _handleCancel(): Promise<void> {
-    await this.hass.callService('roborock_mcp', 'queue_cancel', {});
+  private _ctrlIcon(action: string, icon: string) {
+    return this._pending === action
+      ? html`<ha-icon icon="mdi:loading" class="spin" style="--mdc-icon-size: 18px;"></ha-icon>`
+      : html`<ha-icon icon=${icon} style="--mdc-icon-size: 18px;"></ha-icon>`;
   }
 
   private async _handleRemove(index: number): Promise<void> {
@@ -265,25 +281,25 @@ export class RqcQueueControls extends LitElement {
           <div class="btn-row">
             ${this.isPaused
               ? html`
-                  <button class="btn btn-secondary" @click=${this._handleResume}>
-                    <ha-icon icon="mdi:play" style="--mdc-icon-size: 18px;"></ha-icon>
-                    ${t('controls.resume')}
+                  <button class="btn btn-secondary" ?disabled=${this._pending !== null} @click=${this._handleResume}>
+                    ${this._ctrlIcon('resume', 'mdi:play')}
+                    ${t('controls.resume')}${this._pending === 'resume' ? '…' : ''}
                   </button>
                 `
               : html`
-                  <button class="btn btn-secondary" @click=${this._handlePause}>
-                    <ha-icon icon="mdi:pause" style="--mdc-icon-size: 18px;"></ha-icon>
-                    ${t('controls.pause')}
+                  <button class="btn btn-secondary" ?disabled=${this._pending !== null} @click=${this._handlePause}>
+                    ${this._ctrlIcon('pause', 'mdi:pause')}
+                    ${t('controls.pause')}${this._pending === 'pause' ? '…' : ''}
                   </button>
                 `}
-            <button class="btn btn-secondary" @click=${this._handleSkip}>
-              <ha-icon icon="mdi:skip-next" style="--mdc-icon-size: 18px;"></ha-icon>
-              ${t('controls.skip')}
+            <button class="btn btn-secondary" ?disabled=${this._pending !== null} @click=${this._handleSkip}>
+              ${this._ctrlIcon('skip', 'mdi:skip-next')}
+              ${t('controls.skip')}${this._pending === 'skip' ? '…' : ''}
             </button>
           </div>
-          <button class="btn btn-danger" @click=${this._handleCancel}>
-            <ha-icon icon="mdi:stop" style="--mdc-icon-size: 18px;"></ha-icon>
-            ${t('controls.cancel')}
+          <button class="btn btn-danger" ?disabled=${this._pending !== null} @click=${this._handleCancel}>
+            ${this._ctrlIcon('cancel', 'mdi:stop')}
+            ${t('controls.cancel')}${this._pending === 'cancel' ? '…' : ''}
           </button>
         </div>
       </div>
@@ -453,6 +469,18 @@ export class RqcQueueControls extends LitElement {
       }
       .btn:active {
         transform: scale(0.97);
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .btn .spin {
+        animation: qc-spin 1s linear infinite;
+      }
+      @keyframes qc-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       .btn-secondary {
         background: var(--secondary-background-color);
