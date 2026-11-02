@@ -42,6 +42,7 @@ const translations: Record<string, Record<string, string>> = {
     'needs.all_clean': 'Alt er rent',
     'needs.start': 'Start',
     'needs.starting': 'Starter…',
+    'needs.open': 'Vælg',
     'queue.next': 'Næste',
     'queue.more_in_queue': '+{0} mere i kø',
 
@@ -241,6 +242,7 @@ const translations: Record<string, Record<string, string>> = {
     'needs.all_clean': 'All clean',
     'needs.start': 'Start',
     'needs.starting': 'Starting…',
+    'needs.open': 'Select',
     'queue.next': 'Next',
     'queue.more_in_queue': '+{0} more in queue',
 
