@@ -13,7 +13,7 @@ export interface QueueItem {
   passes?: Passes;
 }
 
-const MODES: CleaningMode[] = ['vacuum', 'mop', 'deep'];
+const MODES: CleaningMode[] = ['vacuum', 'mop', 'combo', 'deep'];
 const FAN_SPEEDS: FanSpeed[] = ['quiet', 'balanced', 'turbo', 'max'];
 const WATER_LEVELS: WaterLevel[] = ['low', 'medium', 'high'];
 const PASSES_OPTIONS: Passes[] = [1, 2, 3];

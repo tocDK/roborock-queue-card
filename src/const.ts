@@ -1,6 +1,6 @@
 import { t } from './localize';
 
-export const CARD_VERSION = '0.7.4';
+export const CARD_VERSION = '0.8.0';
 
 export function getModeLabel(mode: string): string {
   return t(`mode.${mode}`);
@@ -13,6 +13,7 @@ export function getStatusLabel(status: string): string {
 export const MODE_ICONS: Record<string, string> = {
   vacuum: 'mdi:vacuum',
   mop: 'mdi:water',
+  combo: 'mdi:robot-vacuum',
   deep: 'mdi:auto-fix',
 };
 

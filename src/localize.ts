@@ -85,6 +85,7 @@ const translations: Record<string, Record<string, string>> = {
     // Modes
     'mode.vacuum': 'Støvsug',
     'mode.mop': 'Vask',
+    'mode.combo': 'Kombi',
     'mode.deep': 'Dyb',
 
     // Queue controls (running)
@@ -305,6 +306,7 @@ const translations: Record<string, Record<string, string>> = {
 
     'mode.vacuum': 'Vacuum',
     'mode.mop': 'Mop',
+    'mode.combo': 'Combo',
     'mode.deep': 'Deep',
 
     'controls.progress': 'Progress',

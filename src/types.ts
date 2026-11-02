@@ -22,7 +22,7 @@ export interface RoomConfig {
 export interface QueueStep {
   index: number;
   room: string;
-  mode: 'vacuum' | 'mop' | 'deep';
+  mode: 'vacuum' | 'mop' | 'combo' | 'deep';
   status: 'pending' | 'in_progress' | 'completed' | 'skipped';
 }
 
@@ -62,7 +62,7 @@ export interface LastRunStep {
   status: string;
 }
 
-export type CleaningMode = 'vacuum' | 'mop' | 'deep';
+export type CleaningMode = 'vacuum' | 'mop' | 'combo' | 'deep';
 
 export type FanSpeed = 'quiet' | 'balanced' | 'turbo' | 'max';
 export type WaterLevel = 'low' | 'medium' | 'high';
