@@ -24,6 +24,7 @@ interface ProgressCardConfig {
 export class RoborockQueueProgress extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @state() private _config!: ProgressCardConfig;
+  @state() private _starting = new Set<string>();
 
   public setConfig(config: ProgressCardConfig): void {
     if (!config.queue_sensor) {
@@ -70,8 +71,35 @@ export class RoborockQueueProgress extends LitElement {
   }
 
   private async _handleStartRoom(room: string): Promise<void> {
-    // Wired up in the next task; no-op for now.
-    void room;
+    if (this._starting.has(room)) return;
+    this._starting = new Set(this._starting).add(room);
+    try {
+      await this.hass.callService('roborock_mcp', 'queue_start', {
+        steps: [{ room, mode: 'vacuum' }],
+      });
+    } catch (_err) {
+      // Start rejected (e.g. a queue is already running) — revert the row.
+      const next = new Set(this._starting);
+      next.delete(room);
+      this._starting = next;
+    }
+  }
+
+  protected updated(): void {
+    // Clear optimistic "Starter…" once the start took effect: the room shows
+    // up in the queue, or the queue is now running/paused.
+    if (this._starting.size === 0) return;
+    const running = this._isPaused() || this._getQueueState() === 'running';
+    const queued = new Set(this._getSteps().map(s => s.room));
+    const next = new Set(this._starting);
+    let changed = false;
+    for (const room of this._starting) {
+      if (running || queued.has(room)) {
+        next.delete(room);
+        changed = true;
+      }
+    }
+    if (changed) this._starting = next;
   }
 
   private _formatMinutes(seconds: number): string {
@@ -214,8 +242,14 @@ export class RoborockQueueProgress extends LitElement {
               <div class="needs-row">
                 <span class="needs-room">${r.room}</span>
                 <span class="needs-ago">${daysSinceLabel(r.days, fmt)}</span>
-                <button class="needs-start" @click=${() => this._handleStartRoom(r.room)}>
-                  ${t('needs.start')}
+                <button
+                  class="needs-start"
+                  ?disabled=${this._starting.has(r.room)}
+                  @click=${() => this._handleStartRoom(r.room)}
+                >
+                  ${this._starting.has(r.room)
+                    ? html`<ha-icon icon="mdi:loading" class="spin" style="--mdc-icon-size: 14px;"></ha-icon>${t('needs.starting')}`
+                    : t('needs.start')}
                 </button>
               </div>
             `)}
@@ -401,6 +435,14 @@ export class RoborockQueueProgress extends LitElement {
       .needs-start:disabled {
         opacity: 0.6;
         cursor: default;
+      }
+      .needs-start .spin {
+        animation: needs-spin 1s linear infinite;
+      }
+      @keyframes needs-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
     `;
   }
