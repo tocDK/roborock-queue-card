@@ -10,6 +10,7 @@ import './components/status-bar';
 import './components/routine-pills';
 import './components/room-grid';
 import './components/floor-plan-grid';
+import './components/stats-panel';
 import './components/queue-panel';
 import './components/queue-controls';
 import './components/maintenance-panel';
@@ -195,7 +196,7 @@ export class RoborockQueueCard extends LitElement {
     if (view === 'statistik') {
       return html`
         <ha-card>
-          <div class="stats-placeholder">${t('stats.coming')}</div>
+          <rqc-stats-panel .hass=${this.hass} .config=${this._config}></rqc-stats-panel>
         </ha-card>
       `;
     }

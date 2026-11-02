@@ -9,6 +9,9 @@ export interface RoborockQueueCardConfig {
   show_diagnostics?: boolean;
   language?: string;
   view?: 'rengor' | 'statistik' | 'vedligehold';
+  stats_total_count_entity?: string;
+  stats_total_area_entity?: string;
+  stats_total_time_entity?: string;
 }
 
 export interface RoomConfig {
