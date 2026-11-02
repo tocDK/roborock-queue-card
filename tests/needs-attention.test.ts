@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { computeNeedsAttention, daysSinceLabel } from '../src/needs-attention';
+
+const NOW = new Date('2026-11-02T12:00:00+01:00');
+const iso = (d: string) => new Date(d).toISOString();
+
+describe('computeNeedsAttention', () => {
+  it('test_ranks_worst_first', () => {
+    const out = computeNeedsAttention(
+      { A: iso('2026-10-20T12:00:00+01:00'), B: iso('2026-10-10T12:00:00+01:00') },
+      NOW, { thresholdDays: 7, limit: 5 });
+    expect(out.map(r => r.room)).toEqual(['B', 'A']); // B older → first
+  });
+  it('test_filters_below_threshold', () => {
+    const out = computeNeedsAttention(
+      { Fresh: iso('2026-11-01T12:00:00+01:00'), Old: iso('2026-10-01T12:00:00+01:00') },
+      NOW, { thresholdDays: 7, limit: 5 });
+    expect(out.map(r => r.room)).toEqual(['Old']);
+  });
+  it('test_caps_at_limit', () => {
+    const input: Record<string, string> = {};
+    for (let i = 0; i < 10; i++) input['R' + i] = iso('2026-09-0' + (i % 9 + 1) + 'T12:00:00+01:00');
+    expect(computeNeedsAttention(input, NOW, { thresholdDays: 7, limit: 3 })).toHaveLength(3);
+  });
+  it('test_skips_invalid_timestamp', () => {
+    const out = computeNeedsAttention(
+      { Good: iso('2026-10-01T12:00:00+01:00'), Bad: 'not-a-date' },
+      NOW, { thresholdDays: 7, limit: 5 });
+    expect(out.map(r => r.room)).toEqual(['Good']);
+  });
+  it('test_empty_input_returns_empty', () => {
+    expect(computeNeedsAttention({}, NOW, { thresholdDays: 7, limit: 5 })).toEqual([]);
+  });
+});
+
+describe('daysSinceLabel', () => {
+  const t = (k: string, ...a: (string | number)[]) =>
+    k === 'rooms.ago_days' ? `${a[0]}d siden` : k === 'rooms.yesterday' ? 'I går' : 'I dag';
+  it('test_days_since_boundaries', () => {
+    expect(daysSinceLabel(0, t)).toBe('I dag');
+    expect(daysSinceLabel(1, t)).toBe('I går');
+    expect(daysSinceLabel(5, t)).toBe('5d siden');
+  });
+});
