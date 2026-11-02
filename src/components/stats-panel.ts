@@ -66,11 +66,34 @@ export class RqcStatsPanel extends LitElement {
     return best > 0 ? Math.round(best / 60) : null;
   }
 
-  private _kpi(labelKey: string, entityId: string) {
+  private _formatDuration(totalSeconds: number): string {
+    const d = Math.floor(totalSeconds / 86400);
+    const h = Math.floor((totalSeconds % 86400) / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = Math.floor(totalSeconds % 60);
+    const hourUnit = t('stats.hours_short'); // 't' (da) / 'h' (en)
+    const parts: string[] = [];
+    if (d) parts.push(`${d}d`);
+    if (h) parts.push(`${h}${hourUnit}`);
+    if (m) parts.push(`${m}m`);
+    parts.push(`${s}s`);
+    return parts.join(' ');
+  }
+
+  private _kpi(labelKey: string, entityId: string, isDuration = false) {
     const s = this._stat(entityId);
+    let display = '–';
+    if (s) {
+      if (isDuration) {
+        const secs = parseFloat(s.value);
+        display = Number.isNaN(secs) ? s.value : this._formatDuration(secs);
+      } else {
+        display = `${s.value}${s.unit ? ' ' + s.unit : ''}`;
+      }
+    }
     return html`
       <div class="kpi">
-        <div class="kpi-value">${s ? `${s.value}${s.unit ? ' ' + s.unit : ''}` : '–'}</div>
+        <div class="kpi-value">${display}</div>
         <div class="kpi-label">${t(labelKey)}</div>
         <span class="avail have">✓</span>
       </div>
@@ -143,7 +166,7 @@ export class RqcStatsPanel extends LitElement {
         <div class="kpi-row">
           ${this._kpi('stats.total_cleanings', countEntity)}
           ${this._kpi('stats.total_area', areaEntity)}
-          ${this._kpi('stats.total_time', timeEntity)}
+          ${this._kpi('stats.total_time', timeEntity, true)}
         </div>
 
         <h3>${t('stats.heatmap_title')}</h3>

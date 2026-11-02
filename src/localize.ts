@@ -66,6 +66,7 @@ const translations: Record<string, Record<string, string>> = {
     'stats.needs_logging': 'Kræver langtids-logning af hver rengøring — kommer senere.',
     'stats.legend_available': 'findes nu',
     'stats.legend_setup': 'kræver opsætning',
+    'stats.hours_short': 't',
 
     // Queue panel
     'queue.title': 'Rengøringskø',
@@ -290,6 +291,7 @@ const translations: Record<string, Record<string, string>> = {
     'stats.needs_logging': 'Needs long-term logging of each clean — coming later.',
     'stats.legend_available': 'available now',
     'stats.legend_setup': 'needs setup',
+    'stats.hours_short': 'h',
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',

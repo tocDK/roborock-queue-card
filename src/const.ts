@@ -1,6 +1,6 @@
 import { t } from './localize';
 
-export const CARD_VERSION = '0.8.1';
+export const CARD_VERSION = '0.8.2';
 
 export function getModeLabel(mode: string): string {
   return t(`mode.${mode}`);
