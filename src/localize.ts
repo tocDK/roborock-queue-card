@@ -66,6 +66,9 @@ const translations: Record<string, Record<string, string>> = {
     // Queue panel
     'queue.title': 'Rengøringskø',
     'queue.default_mode': 'Standardtilstand for nye rum',
+    'queue.add_as': 'Tilføj rum som',
+    'queue.add_as_hint': '(kun nye rum)',
+    'queue.set_all': 'Sæt hele køen til',
     'queue.empty': 'Tryk på rum for at tilføje til køen',
     'queue.start': 'Start rengøring',
     'queue.clear': 'Ryd valg',
@@ -280,6 +283,9 @@ const translations: Record<string, Record<string, string>> = {
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',
+    'queue.add_as': 'Add rooms as',
+    'queue.add_as_hint': '(new rooms only)',
+    'queue.set_all': 'Set whole queue to',
     'queue.empty': 'Tap a room to add to queue',
     'queue.start': 'Start cleaning',
     'queue.clear': 'Clear selection',

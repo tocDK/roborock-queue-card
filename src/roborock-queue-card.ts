@@ -119,6 +119,11 @@ export class RoborockQueueCard extends LitElement {
     this._defaultMode = e.detail.mode as CleaningMode;
   }
 
+  private _handleSetAllMode(e: CustomEvent): void {
+    const mode = e.detail.mode as CleaningMode;
+    this._queueItems = this._queueItems.map((it) => ({ ...it, mode }));
+  }
+
   private _handleItemModeChanged(e: CustomEvent): void {
     const { index, mode } = e.detail;
     const items = [...this._queueItems];
@@ -282,6 +287,7 @@ export class RoborockQueueCard extends LitElement {
                     .queueItems=${this._queueItems}
                     .roomFloorTypes=${this._getRoomFloorTypes()}
                     @mode-changed=${this._handleModeChanged}
+                    @set-all-mode=${this._handleSetAllMode}
                     @default-fan-speed-changed=${this._handleDefaultFanSpeedChanged}
                     @default-water-level-changed=${this._handleDefaultWaterLevelChanged}
                     @default-passes-changed=${this._handleDefaultPassesChanged}

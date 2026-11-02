@@ -61,6 +61,18 @@ export class RqcQueuePanel extends LitElement {
     );
   }
 
+  private _handleSetAllMode(mode: CleaningMode): void {
+    // Explicit bulk action: set every room already in the queue to one mode
+    // (clears per-room overrides). Distinct from "add rooms as" above.
+    this.dispatchEvent(
+      new CustomEvent('set-all-mode', {
+        detail: { mode },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
   private _handleDefaultFanSpeedChange(fanSpeed: FanSpeed): void {
     this.dispatchEvent(
       new CustomEvent('default-fan-speed-changed', {
@@ -286,7 +298,12 @@ export class RqcQueuePanel extends LitElement {
       <div class="queue-panel">
         <div class="panel-header">
           <h2>${t('queue.title')}</h2>
-          <div class="mode-label">${t('queue.default_mode')}</div>
+          <div class="mode-label">
+            ${t('queue.add_as')}
+            ${this.queueItems.length > 0
+              ? html`<span class="mode-hint">${t('queue.add_as_hint')}</span>`
+              : nothing}
+          </div>
           <div class="mode-pills">
             ${MODES.map(
               (mode) => html`
@@ -300,6 +317,22 @@ export class RqcQueuePanel extends LitElement {
               `
             )}
           </div>
+
+          ${this.queueItems.length > 0
+            ? html`
+                <div class="mode-label">${t('queue.set_all')}</div>
+                <div class="mode-pills">
+                  ${MODES.map(
+                    (mode) => html`
+                      <button class="mode-pill" @click=${() => this._handleSetAllMode(mode)}>
+                        <ha-icon .icon=${MODE_ICONS[mode]} style="--mdc-icon-size: 16px;"></ha-icon>
+                        ${getModeLabel(mode)}
+                      </button>
+                    `
+                  )}
+                </div>
+              `
+            : nothing}
 
           <!-- Default settings based on selected mode -->
           ${this._renderDefaultSettings()}
