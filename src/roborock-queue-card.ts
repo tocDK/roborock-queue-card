@@ -166,6 +166,16 @@ export class RoborockQueueCard extends LitElement {
     }
   }
 
+  private _handleItemDuplicate(e: CustomEvent): void {
+    const { index } = e.detail;
+    const item = this._queueItems[index];
+    if (item) {
+      const items = [...this._queueItems];
+      items.splice(index + 1, 0, { ...item });
+      this._queueItems = items;
+    }
+  }
+
   private _handleQueueCleared(): void {
     this._selectedRooms = [];
     this._queueItems = [];
@@ -295,6 +305,7 @@ export class RoborockQueueCard extends LitElement {
                     @item-mode-changed=${this._handleItemModeChanged}
                     @item-setting-changed=${this._handleItemSettingChanged}
                     @room-removed=${this._handleRoomRemoved}
+                    @item-duplicate=${this._handleItemDuplicate}
                     @queue-cleared=${this._handleQueueCleared}
                   ></rqc-queue-panel>
                 `}

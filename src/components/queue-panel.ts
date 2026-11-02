@@ -16,7 +16,7 @@ export interface QueueItem {
 const MODES: CleaningMode[] = ['vacuum', 'mop', 'combo', 'deep'];
 const FAN_SPEEDS: FanSpeed[] = ['quiet', 'balanced', 'turbo', 'max'];
 const WATER_LEVELS: WaterLevel[] = ['low', 'medium', 'high'];
-const PASSES_OPTIONS: Passes[] = [1, 2, 3];
+const PASSES_OPTIONS: Passes[] = [1, 2];
 
 const FAN_SPEED_LABELS: Record<FanSpeed, string> = {
   quiet: 'settings.quiet',
@@ -109,6 +109,16 @@ export class RqcQueuePanel extends LitElement {
     this.dispatchEvent(
       new CustomEvent('item-mode-changed', {
         detail: { index, mode: MODES[nextIndex] },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
+  private _handleDuplicateItem(index: number): void {
+    this.dispatchEvent(
+      new CustomEvent('item-duplicate', {
+        detail: { index },
         bubbles: true,
         composed: true,
       })
@@ -377,6 +387,16 @@ export class RqcQueuePanel extends LitElement {
                             title="Indstillinger"
                           >
                             <ha-icon icon="mdi:tune-vertical" style="--mdc-icon-size: 16px;"></ha-icon>
+                          </button>
+                          <button
+                            class="q-item-dup"
+                            @click=${(e: Event) => {
+                              e.stopPropagation();
+                              this._handleDuplicateItem(index);
+                            }}
+                            title=${t('queue.add_again')}
+                          >
+                            <ha-icon icon="mdi:plus" style="--mdc-icon-size: 16px;"></ha-icon>
                           </button>
                           <button
                             class="q-item-remove"
@@ -913,6 +933,26 @@ export class RqcQueuePanel extends LitElement {
         opacity: 1;
         color: var(--primary-color, #2196f3);
         background: color-mix(in srgb, var(--primary-color, #2196f3) 12%, var(--card-background-color, #fff));
+      }
+      .q-item-dup {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: transparent;
+        color: var(--secondary-text-color);
+        cursor: pointer;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        opacity: 0.5;
+        transition: all 0.15s;
+      }
+      .q-item-dup:hover {
+        opacity: 1;
+        background: color-mix(in srgb, var(--primary-color, #2196f3) 12%, var(--card-background-color, #fff));
+        color: var(--primary-color, #2196f3);
       }
       .q-item-remove {
         width: 28px;

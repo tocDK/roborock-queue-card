@@ -66,7 +66,7 @@ export type CleaningMode = 'vacuum' | 'mop' | 'combo' | 'deep';
 
 export type FanSpeed = 'quiet' | 'balanced' | 'turbo' | 'max';
 export type WaterLevel = 'low' | 'medium' | 'high';
-export type Passes = 1 | 2 | 3;
+export type Passes = 1 | 2;
 
 export interface StepProgress {
   step_index: number;
