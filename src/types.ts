@@ -8,6 +8,7 @@ export interface RoborockQueueCardConfig {
   show_status?: boolean;
   show_diagnostics?: boolean;
   language?: string;
+  view?: 'rengor' | 'statistik' | 'vedligehold';
 }
 
 export interface RoomConfig {

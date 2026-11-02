@@ -3,12 +3,13 @@ import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
 import { RoborockQueueCardConfig, CleaningMode, QueueStep, FanSpeed, WaterLevel, Passes } from './types';
 import { CARD_VERSION } from './const';
-import { setLanguage } from './localize';
+import { setLanguage, t } from './localize';
 
 // Import all sub-components
 import './components/status-bar';
 import './components/routine-pills';
 import './components/room-grid';
+import './components/floor-plan-grid';
 import './components/queue-panel';
 import './components/queue-controls';
 import './components/maintenance-panel';
@@ -50,6 +51,7 @@ export class RoborockQueueCard extends LitElement {
       show_maintenance: true,
       show_routines: true,
       show_status: true,
+      view: 'rengor',
       ...config,
     };
   }
@@ -177,13 +179,44 @@ export class RoborockQueueCard extends LitElement {
     const lang = this._config.language ?? this.hass?.language ?? 'da';
     setLanguage(lang);
 
+    const view = this._config.view ?? 'rengor';
+
+    // Statistik view — content built in Phase 3b
+    if (view === 'statistik') {
+      return html`
+        <ha-card>
+          <div class="stats-placeholder">${t('stats.coming')}</div>
+        </ha-card>
+      `;
+    }
+
+    // Vedligehold view — maintenance (+ optional diagnostics)
+    if (view === 'vedligehold') {
+      return html`
+        <ha-card>
+          <rqc-maintenance-panel
+            .hass=${this.hass}
+            .config=${this._config}
+          ></rqc-maintenance-panel>
+          ${this._config.show_diagnostics === true
+            ? html`
+                <rqc-diagnostics-panel
+                  .hass=${this.hass}
+                  .config=${this._config}
+                ></rqc-diagnostics-panel>
+              `
+            : nothing}
+        </ha-card>
+      `;
+    }
+
+    // Rengør view (default) — floor-plan picker + queue
     const isRunning = this._isQueueRunning();
     const isPaused = this._isQueuePaused();
     const queueSteps = this._getQueueSteps();
 
     return html`
       <ha-card>
-        <!-- Status bar (full width) -->
         ${this._config.show_status !== false
           ? html`
               <rqc-status-bar
@@ -193,7 +226,6 @@ export class RoborockQueueCard extends LitElement {
             `
           : nothing}
 
-        <!-- Routine pills (full width) -->
         ${this._config.show_routines !== false
           ? html`
               <div class="routines-wrapper">
@@ -206,24 +238,17 @@ export class RoborockQueueCard extends LitElement {
             `
           : nothing}
 
-        <!-- Main layout: room grid + sidebar -->
         <div class="layout">
-          <!-- Left: Room grid -->
           <div class="main-area">
-            <rqc-room-grid
+            <rqc-floor-plan-grid
               .hass=${this.hass}
               .config=${this._config}
               .selectedRooms=${this._selectedRooms}
               .queueSteps=${queueSteps}
-              .defaultMode=${this._defaultMode}
-              .defaultFanSpeed=${this._defaultFanSpeed}
-              .defaultWaterLevel=${this._defaultWaterLevel}
-              .defaultPasses=${this._defaultPasses}
               @room-selected=${this._handleRoomSelected}
-            ></rqc-room-grid>
+            ></rqc-floor-plan-grid>
           </div>
 
-          <!-- Right: Queue panel or running controls -->
           <div class="sidebar">
             ${isRunning
               ? html`
@@ -255,26 +280,6 @@ export class RoborockQueueCard extends LitElement {
                     @queue-cleared=${this._handleQueueCleared}
                   ></rqc-queue-panel>
                 `}
-
-            <!-- Maintenance panel (always at bottom of sidebar) -->
-            ${this._config.show_maintenance !== false
-              ? html`
-                  <rqc-maintenance-panel
-                    .hass=${this.hass}
-                    .config=${this._config}
-                  ></rqc-maintenance-panel>
-                `
-              : nothing}
-
-            <!-- Diagnostics panel (opt-in) -->
-            ${this._config.show_diagnostics === true
-              ? html`
-                  <rqc-diagnostics-panel
-                    .hass=${this.hass}
-                    .config=${this._config}
-                  ></rqc-diagnostics-panel>
-                `
-              : nothing}
           </div>
         </div>
       </ha-card>
@@ -340,6 +345,12 @@ export class RoborockQueueCard extends LitElement {
         flex-direction: column;
         overflow: hidden;
         min-height: 200px;
+      }
+      .stats-placeholder {
+        padding: 48px 16px;
+        text-align: center;
+        color: var(--secondary-text-color);
+        font-size: 14px;
       }
     `;
   }
