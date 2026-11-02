@@ -46,6 +46,9 @@ export class RoborockRoomReminder extends LitElement {
     setLanguage(this._config.language ?? this.hass?.language ?? 'da');
 
     const sensor = this.hass.states[this._config.queue_sensor];
+    // During a sensor outage (restart/reload) room_last_cleaned is empty, which
+    // would otherwise show a false "never cleaned" nudge — stay quiet instead.
+    if (!sensor || sensor.state === 'unavailable' || sensor.state === 'unknown') return nothing;
     const last = (sensor?.attributes?.room_last_cleaned as Record<string, string>) || {};
     const cadenceAttr = sensor?.attributes?.cadence as
       | { global_days?: number; overrides?: Record<string, number> }
