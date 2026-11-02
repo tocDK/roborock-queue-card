@@ -210,16 +210,22 @@ export class RoborockQueueProgress extends LitElement {
           </div>
         </div>
 
-        <!-- Room chips with mode -->
-        <div class="room-chips">
-          ${steps.map(step => html`
-            <span class="chip ${step.status}">
-              ${step.status === 'completed' ? '✓' : step.status === 'in_progress' ? '▶' : '○'}
-              ${step.room}
-              <ha-icon .icon=${MODE_ICONS[step.mode] || 'mdi:robot-vacuum'} style="--mdc-icon-size: 12px;"></ha-icon>
-            </span>
-          `)}
-        </div>
+        <!-- Next in queue strip -->
+        ${(() => {
+          const pending = steps.filter(s => s.status === 'pending');
+          if (pending.length === 0) return nothing;
+          const next = pending[0];
+          return html`
+            <div class="next-strip">
+              <span class="next-label">${t('queue.next')}</span>
+              <ha-icon .icon=${MODE_ICONS[next.mode] || 'mdi:robot-vacuum'} style="--mdc-icon-size: 14px;"></ha-icon>
+              <span class="next-room">${next.room} · ${getModeLabel(next.mode)}</span>
+              ${pending.length > 1
+                ? html`<span class="next-more">${t('queue.more_in_queue').replace('{0}', String(pending.length - 1))}</span>`
+                : nothing}
+            </div>
+          `;
+        })()}
 
         <!-- Pause/Resume button -->
         <button class="pause-btn ${paused ? 'paused' : ''}" @click=${this._handlePauseResume}>
@@ -335,27 +341,32 @@ export class RoborockQueueProgress extends LitElement {
         font-weight: 600;
         color: var(--primary-text-color);
       }
-      .room-chips {
+      .next-strip {
         display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
+        align-items: center;
+        gap: 8px;
         margin-bottom: 14px;
+        font-size: 13px;
       }
-      .chip {
-        font-size: 12px;
-        padding: 4px 10px;
-        border-radius: 12px;
-        background: var(--secondary-background-color);
+      .next-strip ha-icon {
         color: var(--secondary-text-color);
+        flex-shrink: 0;
       }
-      .chip.completed {
-        background: color-mix(in srgb, var(--label-badge-green, #43a047) 15%, var(--card-background-color, #fff));
-        color: var(--label-badge-green, #43a047);
+      .next-label {
+        font-weight: 700;
+        letter-spacing: 0.3px;
+        color: var(--secondary-text-color);
+        text-transform: uppercase;
+        font-size: 11px;
       }
-      .chip.in_progress {
-        background: color-mix(in srgb, var(--primary-color, #2196f3) 15%, var(--card-background-color, #fff));
-        color: var(--primary-color, #2196f3);
+      .next-room {
         font-weight: 600;
+        color: var(--primary-text-color);
+      }
+      .next-more {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--secondary-text-color);
       }
       .version {
         font-weight: 400;
