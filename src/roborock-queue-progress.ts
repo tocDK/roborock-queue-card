@@ -18,6 +18,7 @@ interface ProgressCardConfig {
   language?: string;
   needs_attention_days?: number;
   needs_attention_limit?: number;
+  show?: 'both' | 'running' | 'needs';
 }
 
 @customElement('roborock-queue-progress')
@@ -121,15 +122,27 @@ export class RoborockQueueProgress extends LitElement {
     setLanguage(lang);
 
     const state = this._getQueueState();
+    const show = this._config.show ?? 'both';
+    const showRunning = show !== 'needs' && state !== 'idle';
+    const showNeeds = show !== 'running';
+
+    // Running-only card hides entirely when docked (its original behavior).
+    if (!showRunning && !showNeeds) return nothing;
+
+    const withHeader = show !== 'needs';
 
     return html`
       <ha-card>
-        <div class="header">
-          <span>${t('progress.header') || 'STØVSUGER'}</span>
-          <span class="version">v${CARD_VERSION}</span>
-        </div>
-        ${state !== 'idle' ? this._renderRunning() : nothing}
-        ${this._renderNeedsAttention()}
+        ${withHeader
+          ? html`
+              <div class="header">
+                <span>${t('progress.header') || 'STØVSUGER'}</span>
+                <span class="version">v${CARD_VERSION}</span>
+              </div>
+            `
+          : nothing}
+        ${showRunning ? this._renderRunning() : nothing}
+        ${showNeeds ? this._renderNeedsAttention(!withHeader) : nothing}
       </ha-card>
     `;
   }
@@ -235,12 +248,12 @@ export class RoborockQueueProgress extends LitElement {
     `;
   }
 
-  private _renderNeedsAttention() {
+  private _renderNeedsAttention(standalone = false) {
     const rooms = this._getNeedsAttention();
     const fmt = (key: string, ...args: (string | number)[]) =>
       t(key).replace('{0}', String(args[0] ?? ''));
     return html`
-      <div class="needs-attention">
+      <div class="needs-attention ${standalone ? 'standalone' : ''}">
         <div class="needs-header">${t('needs.title')}</div>
         ${rooms.length === 0
           ? html`<div class="needs-empty">${t('needs.all_clean')}</div>`
@@ -399,6 +412,11 @@ export class RoborockQueueProgress extends LitElement {
         margin-top: 4px;
         padding-top: 12px;
         border-top: 1px solid var(--divider-color, rgba(255, 255, 255, 0.1));
+      }
+      .needs-attention.standalone {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
       }
       .needs-header {
         font-size: 11px;
