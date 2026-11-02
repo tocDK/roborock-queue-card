@@ -82,6 +82,10 @@ const translations: Record<string, Record<string, string>> = {
     'controls.pending': 'Venter',
     'controls.skipped': 'Sprunget over',
     'controls.cleaning_in_progress': 'Rengøring i gang',
+    'controls.remove': 'Fjern',
+    'controls.move_up': 'Flyt op',
+    'controls.move_down': 'Flyt ned',
+    'controls.editable_hint': 'Tryk på et rum i planen for at tilføje · rediger ventende nedenfor',
 
     // Maintenance
     'maintenance.title': 'Vedligeholdelse',
@@ -279,6 +283,10 @@ const translations: Record<string, Record<string, string>> = {
     'controls.pending': 'Pending',
     'controls.skipped': 'Skipped',
     'controls.cleaning_in_progress': 'Cleaning in progress',
+    'controls.remove': 'Remove',
+    'controls.move_up': 'Move up',
+    'controls.move_down': 'Move down',
+    'controls.editable_hint': 'Tap a room in the plan to add · edit pending below',
 
     'maintenance.title': 'Maintenance',
     'maintenance.reset': 'Reset',

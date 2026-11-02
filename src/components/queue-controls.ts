@@ -64,6 +64,20 @@ export class RqcQueueControls extends LitElement {
     await this.hass.callService('roborock_mcp', 'queue_cancel', {});
   }
 
+  private async _handleRemove(index: number): Promise<void> {
+    await this.hass.callService('roborock_mcp', 'queue_remove', { index });
+  }
+
+  private async _handleReorder(fromIndex: number, toIndex: number): Promise<void> {
+    // Only swap with another pending step (never the in-progress/completed ones).
+    if (toIndex < 0 || toIndex >= (this.steps || []).length) return;
+    if (this.steps[toIndex]?.status !== 'pending') return;
+    await this.hass.callService('roborock_mcp', 'queue_reorder', {
+      from_index: fromIndex,
+      to_index: toIndex,
+    });
+  }
+
   private _getProgress(): StepProgress | null {
     if (!this.config?.queue_sensor || !this.hass) return null;
     const sensorState = this.hass.states[this.config.queue_sensor];
@@ -211,7 +225,8 @@ export class RqcQueueControls extends LitElement {
           </div>
         ` : nothing}
 
-        <!-- Step list -->
+        <!-- Step list (pending steps are editable while running) -->
+        <div class="edit-hint">${t('controls.editable_hint')}</div>
         <div class="step-list">
           ${(this.steps || []).map(
             (step) => html`
@@ -225,6 +240,21 @@ export class RqcQueueControls extends LitElement {
                   <ha-icon .icon=${MODE_ICONS[step.mode]} style="--mdc-icon-size: 14px;"></ha-icon>
                   ${getModeLabel(step.mode)}
                 </span>
+                ${step.status === 'pending'
+                  ? html`
+                      <div class="step-edit">
+                        <button class="step-btn" title=${t('controls.move_up')} @click=${() => this._handleReorder(step.index, step.index - 1)}>
+                          <ha-icon icon="mdi:chevron-up" style="--mdc-icon-size: 18px;"></ha-icon>
+                        </button>
+                        <button class="step-btn" title=${t('controls.move_down')} @click=${() => this._handleReorder(step.index, step.index + 1)}>
+                          <ha-icon icon="mdi:chevron-down" style="--mdc-icon-size: 18px;"></ha-icon>
+                        </button>
+                        <button class="step-btn remove" title=${t('controls.remove')} @click=${() => this._handleRemove(step.index)}>
+                          <ha-icon icon="mdi:close" style="--mdc-icon-size: 18px;"></ha-icon>
+                        </button>
+                      </div>
+                    `
+                  : nothing}
               </div>
             `
           )}
@@ -363,6 +393,33 @@ export class RqcQueueControls extends LitElement {
         gap: 4px;
         font-size: 12px;
         color: var(--secondary-text-color);
+      }
+      .edit-hint {
+        padding: 2px 20px 0;
+        font-size: 11px;
+        color: var(--secondary-text-color);
+        opacity: 0.8;
+      }
+      .step-edit {
+        display: flex;
+        gap: 2px;
+        flex-shrink: 0;
+      }
+      .step-btn {
+        border: none;
+        background: transparent;
+        color: var(--secondary-text-color);
+        cursor: pointer;
+        padding: 4px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+      }
+      .step-btn:active {
+        transform: scale(0.9);
+      }
+      .step-btn.remove {
+        color: var(--error-color, #ef5350);
       }
       .control-buttons {
         padding: 16px 20px;

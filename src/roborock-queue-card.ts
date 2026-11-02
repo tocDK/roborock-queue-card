@@ -88,6 +88,16 @@ export class RoborockQueueCard extends LitElement {
 
   private _handleRoomSelected(e: CustomEvent): void {
     const roomName: string = e.detail.room;
+
+    // While a queue is running, tapping a room live-adds it to the running
+    // queue (backend queue_add) instead of building a local selection.
+    if (this._isQueueRunning()) {
+      this.hass.callService('roborock_mcp', 'queue_add', {
+        steps: [{ room: roomName, mode: this._defaultMode }],
+      });
+      return;
+    }
+
     const index = this._selectedRooms.indexOf(roomName);
 
     if (index >= 0) {
