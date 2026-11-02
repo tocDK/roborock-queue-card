@@ -11,6 +11,7 @@ import './components/routine-pills';
 import './components/room-grid';
 import './components/floor-plan-grid';
 import './components/stats-panel';
+import './components/room-reminder-card';
 import './components/queue-panel';
 import './components/queue-controls';
 import './components/maintenance-panel';
