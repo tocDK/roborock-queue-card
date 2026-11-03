@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { freshnessClass, effectiveCadence, daysSince } from '../src/floor-plan-model';
+import { freshnessClass, effectiveCadence, daysSince, resolveRoomCadence } from '../src/floor-plan-model';
 
 describe('freshnessClass', () => {
   it('test_freshness_bad_at_or_over_cadence', () => {
@@ -27,6 +27,24 @@ describe('effectiveCadence', () => {
   it('test_override_beats_global', () => {
     expect(effectiveCadence('Toke', { global_days: 10, overrides: { Toke: 3 } })).toBe(3);
     expect(effectiveCadence('Stue', { global_days: 10, overrides: { Toke: 3 } })).toBe(10);
+  });
+});
+
+describe('resolveRoomCadence', () => {
+  it('test_inherits_global_when_no_override', () => {
+    expect(resolveRoomCadence('Stue', { global_days: 7, overrides: {} })).toEqual({
+      days: 7,
+      isOverride: false,
+    });
+  });
+  it('test_reports_override', () => {
+    expect(resolveRoomCadence('Depot', { global_days: 7, overrides: { Depot: 20 } })).toEqual({
+      days: 20,
+      isOverride: true,
+    });
+  });
+  it('test_defaults_to_7_when_cadence_missing', () => {
+    expect(resolveRoomCadence('Stue', undefined)).toEqual({ days: 7, isOverride: false });
   });
 });
 

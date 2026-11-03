@@ -56,6 +56,21 @@ export function effectiveCadence(
   return cadenceAttr?.overrides?.[room] ?? cadenceAttr?.global_days ?? 7;
 }
 
+/**
+ * Resolve a room's cleaning cadence for the settings UI: the effective number
+ * of days, plus whether it comes from a per-room override (vs. the global default).
+ */
+export function resolveRoomCadence(
+  room: string,
+  cadenceAttr: { global_days?: number; overrides?: Record<string, number> } | undefined,
+): { days: number; isOverride: boolean } {
+  const override = cadenceAttr?.overrides?.[room];
+  return {
+    days: override ?? cadenceAttr?.global_days ?? 7,
+    isOverride: override != null,
+  };
+}
+
 /** Freshness bucket from days-since vs. cadence. Never-cleaned (null) is worst. */
 export function freshnessClass(days: number | null, cadence: number): Freshness {
   if (days === null) return 'bad';

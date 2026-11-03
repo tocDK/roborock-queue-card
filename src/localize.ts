@@ -153,6 +153,13 @@ const translations: Record<string, Record<string, string>> = {
     'settings.medium': 'Medium',
     'settings.high': 'Høj',
     'settings.passes': 'Antal gange',
+    'settings.title': 'Indstillinger',
+    'settings.cadence_title': 'Rengøringsmål',
+    'settings.cadence_desc': 'Hvor mange dage der må gå, før et rum trænger til rengøring.',
+    'settings.all_rooms': 'Alle rum (standard)',
+    'settings.custom': 'Tilpasset',
+    'settings.reset_to_default': 'Nulstil til standard',
+    'settings.no_rooms': 'Ingen rum tilgængelige endnu.',
 
     // Pause reasons
     'pause_reason.user_paused': 'Sat på pause af bruger',
@@ -373,6 +380,13 @@ const translations: Record<string, Record<string, string>> = {
     'settings.medium': 'Medium',
     'settings.high': 'High',
     'settings.passes': 'Passes',
+    'settings.title': 'Settings',
+    'settings.cadence_title': 'Cleaning goals',
+    'settings.cadence_desc': 'How many days may pass before a room needs cleaning.',
+    'settings.all_rooms': 'All rooms (default)',
+    'settings.custom': 'Custom',
+    'settings.reset_to_default': 'Reset to default',
+    'settings.no_rooms': 'No rooms available yet.',
 
     // Pause reasons
     'pause_reason.user_paused': 'Paused by user',

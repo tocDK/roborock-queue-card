@@ -37,7 +37,12 @@ const STATUS_INDICATORS: StatusIndicator[] = [
 export class RqcMaintenancePanel extends LitElement {
   @property({ attribute: false }) public hass!: HomeAssistant;
   @property({ attribute: false }) public config!: RoborockQueueCardConfig;
+  @property({ type: Boolean }) public startExpanded: boolean = false;
   @state() private _expanded: boolean = false;
+
+  firstUpdated(): void {
+    this._expanded = this.startExpanded;
+  }
 
   private _getDeviceName(): string {
     return this.config.entity.replace('vacuum.', '');

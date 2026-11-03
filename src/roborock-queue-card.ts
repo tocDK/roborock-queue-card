@@ -15,6 +15,7 @@ import './components/room-reminder-card';
 import './components/queue-panel';
 import './components/queue-controls';
 import './components/maintenance-panel';
+import './components/settings-panel';
 import './components/diagnostics-panel';
 import './roborock-queue-progress';
 
@@ -224,7 +225,12 @@ export class RoborockQueueCard extends LitElement {
           <rqc-maintenance-panel
             .hass=${this.hass}
             .config=${this._config}
+            .startExpanded=${true}
           ></rqc-maintenance-panel>
+          <rqc-settings-panel
+            .hass=${this.hass}
+            .config=${this._config}
+          ></rqc-settings-panel>
           ${this._config.show_diagnostics === true
             ? html`
                 <rqc-diagnostics-panel
