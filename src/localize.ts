@@ -128,6 +128,7 @@ const translations: Record<string, Record<string, string>> = {
     'maintenance.total_cleanings': 'Rengøringer',
     'maintenance.total_area': 'Areal',
     'maintenance.total_time': 'Tid',
+    'maintenance.status': 'Status',
 
     // Dock diagnostics
     'dock.title': 'Dock',
@@ -356,6 +357,7 @@ const translations: Record<string, Record<string, string>> = {
     'maintenance.total_cleanings': 'Cleanings',
     'maintenance.total_area': 'Area',
     'maintenance.total_time': 'Time',
+    'maintenance.status': 'Status',
 
     'dock.title': 'Dock',
     'dock.clean_water': 'Clean water box',

@@ -122,7 +122,7 @@ export class RqcSettingsPanel extends LitElement {
           <p class="note">${t('settings.cadence_desc')}</p>
 
           <!-- Global default -->
-          <div class="row global-row">
+          <div class="row card global-row">
             <div class="row-label">
               <ha-icon icon="mdi:home-group" style="--mdc-icon-size: 18px;"></ha-icon>
               <span>${t('settings.all_rooms')}</span>
@@ -130,44 +130,46 @@ export class RqcSettingsPanel extends LitElement {
             ${this._stepper(globalDays, (n) => this._setGlobal(n), true)}
           </div>
 
-          <div class="divider"></div>
-
           <!-- Per-room overrides -->
           ${rooms.length === 0
             ? html`<p class="note">${t('settings.no_rooms')}</p>`
-            : rooms.map((r) => {
-                const { days, isOverride } = resolveRoomCadence(r.name, cadence);
-                const shown = this._pending[r.name] ?? days;
-                const overridden = isOverride || this._pending[r.name] != null;
-                return html`
-                  <div class="row">
-                    <div class="row-label">
-                      <span>${r.name}</span>
-                      ${overridden
-                        ? html`<span class="tag">${t('settings.custom')}</span>`
-                        : nothing}
-                    </div>
-                    <div class="row-controls">
-                      ${overridden
-                        ? html`
-                            <button
-                              class="reset-btn"
-                              @click=${() => this._resetRoom(r.name)}
-                              title=${t('settings.reset_to_default')}
-                            >
-                              <ha-icon icon="mdi:backup-restore"></ha-icon>
-                            </button>
-                          `
-                        : nothing}
-                      ${this._stepper(
-                        shown,
-                        (n) => this._setRoom(r.name, n),
-                        !overridden
-                      )}
-                    </div>
-                  </div>
-                `;
-              })}
+            : html`
+                <div class="rooms-grid">
+                  ${rooms.map((r) => {
+                    const { days, isOverride } = resolveRoomCadence(r.name, cadence);
+                    const shown = this._pending[r.name] ?? days;
+                    const overridden = isOverride || this._pending[r.name] != null;
+                    return html`
+                      <div class="row card ${overridden ? 'is-override' : ''}">
+                        <div class="row-label">
+                          <span>${r.name}</span>
+                          ${overridden
+                            ? html`<span class="tag">${t('settings.custom')}</span>`
+                            : nothing}
+                        </div>
+                        <div class="row-controls">
+                          ${overridden
+                            ? html`
+                                <button
+                                  class="reset-btn"
+                                  @click=${() => this._resetRoom(r.name)}
+                                  title=${t('settings.reset_to_default')}
+                                >
+                                  <ha-icon icon="mdi:backup-restore"></ha-icon>
+                                </button>
+                              `
+                            : nothing}
+                          ${this._stepper(
+                            shown,
+                            (n) => this._setRoom(r.name, n),
+                            !overridden
+                          )}
+                        </div>
+                      </div>
+                    `;
+                  })}
+                </div>
+              `}
         </div>
       </div>
     `;
@@ -208,6 +210,12 @@ export class RqcSettingsPanel extends LitElement {
         color: var(--secondary-text-color);
         margin: 0 0 12px;
       }
+      .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
       .row {
         display: flex;
         align-items: center;
@@ -215,8 +223,18 @@ export class RqcSettingsPanel extends LitElement {
         gap: 10px;
         min-height: 44px;
       }
+      .row.card {
+        background: var(--secondary-background-color);
+        border-radius: 14px;
+        padding: 10px 14px;
+        box-sizing: border-box;
+      }
       .global-row {
-        font-weight: 600;
+        font-weight: 700;
+      }
+      .row.is-override {
+        box-shadow: inset 0 0 0 1.5px
+          color-mix(in srgb, var(--primary-color, #2196f3) 45%, transparent);
       }
       .row-label {
         display: flex;

@@ -169,22 +169,16 @@ export class RqcMaintenancePanel extends LitElement {
         ${open
           ? html`
               <div class="maintenance-body">
-                <!-- Consumables -->
-                ${(CONSUMABLES || []).map((c) => this._renderConsumable(c))}
+                <div class="mgrid">
+                  <!-- Consumables (one card each) -->
+                  ${(CONSUMABLES || []).map((c) => this._renderConsumable(c))}
 
-                <div class="divider"></div>
+                  <!-- Status indicators -->
+                  ${this._renderStatusCard()}
 
-                <!-- Status indicators -->
-                <div class="indicators">
-                  ${(STATUS_INDICATORS || []).map((ind) => this._renderIndicator(ind))}
+                  <!-- Dock diagnostics -->
+                  ${this._renderDockSection()}
                 </div>
-
-                <div class="divider"></div>
-
-                <!-- Dock diagnostics -->
-                ${this._renderDockSection()}
-
-                <div class="divider"></div>
 
                 <!-- Stats -->
                 <div class="stats-grid">
@@ -226,7 +220,7 @@ export class RqcMaintenancePanel extends LitElement {
     const hasCleanWaterProblem = cleanWater === false;
 
     return html`
-      <div class="dock-section">
+      <div class="mcard dock-section">
         <div class="dock-header">
           <ha-icon icon="mdi:robot-vacuum-variant" style="--mdc-icon-size: 16px;"></ha-icon>
           <span>${t('dock.title')}</span>
@@ -325,24 +319,9 @@ export class RqcMaintenancePanel extends LitElement {
     const barWidth = isOverdue ? 100 : pct;
 
     return html`
-      <div class="consumable-item">
-        <div class="consumable-row">
-          <div class="consumable-content">
-            <div class="consumable-label">
-              <span>${t(consumable.labelKey)}</span>
-              <span class=${isOverdue ? 'overdue-text' : ''}>
-                ${isOverdue
-                  ? `${Math.abs(Math.round(hoursLeft))}h — OVERSKREDET`
-                  : `${Math.round(hoursLeft)}h af ${consumable.maxHours}h`}
-              </span>
-            </div>
-            <div class="consumable-bar">
-              <div class="consumable-fill ${barColor}" style="width: ${barWidth}%"></div>
-            </div>
-            ${isOverdue
-              ? html`<div class="overdue-warning">${t('maintenance.overdue')}</div>`
-              : nothing}
-          </div>
+      <div class="mcard consumable-card">
+        <div class="mcard-head">
+          <span class="mcard-title">${t(consumable.labelKey)}</span>
           ${consumable.resetSuffix
             ? html`
                 <button
@@ -353,6 +332,27 @@ export class RqcMaintenancePanel extends LitElement {
                 </button>
               `
             : nothing}
+        </div>
+        <div class="consumable-bar">
+          <div class="consumable-fill ${barColor}" style="width: ${barWidth}%"></div>
+        </div>
+        <div class="consumable-sub ${isOverdue ? 'overdue-text' : ''}">
+          ${isOverdue
+            ? `${Math.abs(Math.round(hoursLeft))}h — ${t('maintenance.overdue')}`
+            : `${Math.round(hoursLeft)}h / ${consumable.maxHours}h`}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderStatusCard() {
+    return html`
+      <div class="mcard">
+        <div class="mcard-head">
+          <span class="mcard-title">${t('maintenance.status')}</span>
+        </div>
+        <div class="indicators">
+          ${(STATUS_INDICATORS || []).map((ind) => this._renderIndicator(ind))}
         </div>
       </div>
     `;
@@ -409,6 +409,36 @@ export class RqcMaintenancePanel extends LitElement {
       }
       .maintenance-body {
         padding: 0 20px 16px;
+      }
+      .mgrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .mcard {
+        background: var(--secondary-background-color);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-sizing: border-box;
+      }
+      .mcard-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        min-height: 24px;
+      }
+      .mcard-title {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .consumable-sub {
+        font-size: 12px;
+        color: var(--secondary-text-color);
+        font-variant-numeric: tabular-nums;
+        margin-top: 6px;
       }
       .consumable-item {
         margin-bottom: 12px;
@@ -531,15 +561,18 @@ export class RqcMaintenancePanel extends LitElement {
         grid-template-columns: 1fr 1fr 1fr;
         gap: 8px;
       }
+      .stats-grid {
+        gap: 12px;
+      }
       .stat {
         text-align: center;
-        padding: 8px 4px;
+        padding: 16px 8px;
         background: var(--secondary-background-color);
-        border-radius: 8px;
+        border-radius: 14px;
       }
       .stat-value {
-        font-size: 14px;
-        font-weight: 700;
+        font-size: 20px;
+        font-weight: 800;
         margin-bottom: 2px;
       }
       .stat-label {
