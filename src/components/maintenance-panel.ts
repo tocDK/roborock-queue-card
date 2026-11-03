@@ -40,10 +40,6 @@ export class RqcMaintenancePanel extends LitElement {
   @property({ type: Boolean }) public startExpanded: boolean = false;
   @state() private _expanded: boolean = false;
 
-  firstUpdated(): void {
-    this._expanded = this.startExpanded;
-  }
-
   private _getDeviceName(): string {
     return this.config.entity.replace('vacuum.', '');
   }
@@ -53,6 +49,7 @@ export class RqcMaintenancePanel extends LitElement {
   }
 
   private _toggleExpanded(): void {
+    if (this.startExpanded) return; // static in dedicated view — no toggle
     this._expanded = !this._expanded;
   }
 
@@ -145,20 +142,31 @@ export class RqcMaintenancePanel extends LitElement {
   protected render() {
     if (!this.hass || !this.config) return nothing;
 
+    // In a dedicated view the panel is always open (no accordion); elsewhere it
+    // stays a collapsible section.
+    const open = this.startExpanded || this._expanded;
+
     return html`
       <div class="maintenance-section">
-        <div class="maintenance-header" @click=${this._toggleExpanded}>
+        <div
+          class="maintenance-header ${this.startExpanded ? 'static' : ''}"
+          @click=${this._toggleExpanded}
+        >
           <h3>
             <ha-icon icon="mdi:wrench" style="--mdc-icon-size: 18px;"></ha-icon>
             ${t('maintenance.title')}
           </h3>
-          <ha-icon
-            .icon=${this._expanded ? 'mdi:chevron-up' : 'mdi:chevron-down'}
-            style="--mdc-icon-size: 18px; color: var(--secondary-text-color);"
-          ></ha-icon>
+          ${this.startExpanded
+            ? nothing
+            : html`
+                <ha-icon
+                  .icon=${this._expanded ? 'mdi:chevron-up' : 'mdi:chevron-down'}
+                  style="--mdc-icon-size: 18px; color: var(--secondary-text-color);"
+                ></ha-icon>
+              `}
         </div>
 
-        ${this._expanded
+        ${open
           ? html`
               <div class="maintenance-body">
                 <!-- Consumables -->
@@ -384,6 +392,12 @@ export class RqcMaintenancePanel extends LitElement {
       }
       .maintenance-header:hover {
         background: var(--secondary-background-color);
+      }
+      .maintenance-header.static {
+        cursor: default;
+      }
+      .maintenance-header.static:hover {
+        background: transparent;
       }
       .maintenance-header h3 {
         font-size: 14px;
