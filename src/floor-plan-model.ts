@@ -31,7 +31,7 @@ export const CONTEXT_ROOMS: Record<string, string> = {
 /** grid-template-areas for the floor plan (6 columns). */
 export const FLOOR_PLAN_AREAS = [
   '"garage garage entre depot voksen sove"',
-  '"garage garage kokken kokken walkin sove"',
+  '"garage garage kokken kokken walkin kontor"',
   '"toke bornebad kokken kokken walkin kontor"',
   '"toke multi spise spise stue stue"',
   '"ida multi spise spise stue stue"',
