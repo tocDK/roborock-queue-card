@@ -70,6 +70,8 @@ const translations: Record<string, Record<string, string>> = {
     'stats.outcome_ok': 'Sidste rengøring lykkedes',
     'stats.outcome_error': 'Sidste forsøg fejlede',
     'stats.outcome_note': '✓ lykkedes · ⚠ fejlede',
+    'stats.freq_note': 'Antal pr. rum: i dag / 7 dage / 30 dage · pålidelighed = ok af seneste 10.',
+    'stats.freq_empty': 'Ingen kø-rengøringer logget endnu — tæller fra nu.',
 
     // Queue panel
     'queue.title': 'Rengøringskø',
@@ -306,6 +308,8 @@ const translations: Record<string, Record<string, string>> = {
     'stats.outcome_ok': 'Last clean succeeded',
     'stats.outcome_error': 'Last attempt failed',
     'stats.outcome_note': '✓ succeeded · ⚠ failed',
+    'stats.freq_note': 'Count per room: today / 7 days / 30 days · reliability = ok of last 10.',
+    'stats.freq_empty': 'No queue cleans logged yet — counting from now.',
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',

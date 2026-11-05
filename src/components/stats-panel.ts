@@ -1,9 +1,18 @@
 import { LitElement, html, css, CSSResultGroup, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
-import { RoborockQueueCardConfig, AvailableRoom, RoomOutcome } from '../types';
+import {
+  RoborockQueueCardConfig,
+  AvailableRoom,
+  RoomOutcome,
+  RoomCounts,
+  RoomReliability,
+  RoomEstimate,
+  CountWindow,
+} from '../types';
 import { t } from '../localize';
 import { outcomeBadge } from '../clean-outcome';
+import { countsFor, reliabilityFor, estimateChips } from '../clean-log';
 import {
   ROOM_AREA,
   CONTEXT_ROOMS,
@@ -32,6 +41,15 @@ export class RqcStatsPanel extends LitElement {
   }
   private _lastOutcome(): Record<string, RoomOutcome> {
     return (this._sensor()?.attributes?.room_last_outcome as Record<string, RoomOutcome>) || {};
+  }
+  private _roomCounts(): RoomCounts {
+    return (this._sensor()?.attributes?.room_counts as RoomCounts) || {};
+  }
+  private _roomReliability(): RoomReliability {
+    return (this._sensor()?.attributes?.room_reliability as RoomReliability) || {};
+  }
+  private _roomEstimate(): RoomEstimate {
+    return (this._sensor()?.attributes?.room_estimate as RoomEstimate) || {};
   }
   private _cadence(): { global_days?: number; overrides?: Record<string, number> } | undefined {
     return this._sensor()?.attributes?.cadence as
@@ -137,6 +155,58 @@ export class RqcStatsPanel extends LitElement {
     `;
   }
 
+  private _modeLabel(type: string): string {
+    return t(`mode.${type}`) || type;
+  }
+
+  private _estimateCell(room: string) {
+    const chips = estimateChips(this._roomEstimate(), room);
+    if (chips.length > 0) {
+      return html`<span class="echips"
+        >${chips.map(
+          (c) => html`<span class="echip">${this._modeLabel(c.type)} ~${c.minutes}</span>`
+        )}</span
+      >`;
+    }
+    const fallback = this._estimateMinutes(room);
+    return fallback != null ? `~${fallback} min` : '–';
+  }
+
+  private _typeChips(byType: Record<string, CountWindow>) {
+    return Object.entries(byType)
+      .filter(([, w]) => w.d30 > 0)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([type, w]) => html`<span class="tchip">${this._modeLabel(type)} ${w.d30}</span>`);
+  }
+
+  private _frequencyTable() {
+    const counts = this._roomCounts();
+    const rel = this._roomReliability();
+    const rows = this._availableRooms()
+      .map((r) => ({ room: r.name, c: countsFor(counts, r.name), rel: reliabilityFor(rel, r.name) }))
+      .filter((r) => r.c)
+      .sort((a, b) => b.c!.total.d30 - a.c!.total.d30);
+    if (rows.length === 0) {
+      return html`<p class="note">${t('stats.freq_empty')}</p>`;
+    }
+    return html`
+      <table class="stbl">
+        <tbody>
+          ${rows.map(
+            (r) => html`
+              <tr>
+                <td class="r-name">${r.room}</td>
+                <td class="freq-types">${this._typeChips(r.c!.byType)}</td>
+                <td class="freq-n">${r.c!.total.today} / ${r.c!.total.d7} / ${r.c!.total.d30}</td>
+                <td class="freq-rel">${r.rel ? `${r.rel.ok}/${r.rel.total}` : ''}</td>
+              </tr>
+            `
+          )}
+        </tbody>
+      </table>
+    `;
+  }
+
   private _table() {
     const now = new Date();
     const last = this._lastCleaned();
@@ -163,11 +233,7 @@ export class RqcStatsPanel extends LitElement {
                 </td>
                 <td class="r-name">${row.room}</td>
                 <td class="r-ago">${this._agoLabel(row.days)}</td>
-                <td class="r-est">
-                  ${this._estimateMinutes(row.room) != null
-                    ? `~${this._estimateMinutes(row.room)} min`
-                    : '–'}
-                </td>
+                <td class="r-est">${this._estimateCell(row.room)}</td>
               </tr>
             `;
           })}
@@ -201,8 +267,9 @@ export class RqcStatsPanel extends LitElement {
         <h3>${t('stats.per_month')} <span class="avail setup">⚙</span></h3>
         <p class="note">${t('stats.needs_logging')}</p>
 
-        <h3>${t('stats.per_room_freq')} <span class="avail setup">⚙</span></h3>
-        <p class="note">${t('stats.needs_logging')}</p>
+        <h3>${t('stats.per_room_freq')}</h3>
+        <p class="note">${t('stats.freq_note')}</p>
+        ${this._frequencyTable()}
 
         <div class="legend">
           <span><span class="avail have">✓</span> ${t('stats.legend_available')}</span>
@@ -359,6 +426,39 @@ export class RqcStatsPanel extends LitElement {
       }
       .oc.error {
         color: var(--warning-color, #ff9800);
+      }
+      .echips,
+      .freq-types {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: flex-end;
+      }
+      .freq-types {
+        justify-content: flex-start;
+      }
+      .echip,
+      .tchip {
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 8px;
+        background: var(--secondary-background-color);
+        color: var(--secondary-text-color);
+        white-space: nowrap;
+      }
+      .freq-n {
+        text-align: right;
+        white-space: nowrap;
+        color: var(--secondary-text-color);
+        font-variant-numeric: tabular-nums;
+      }
+      .freq-rel {
+        text-align: right;
+        white-space: nowrap;
+        color: var(--primary-color, #2196f3);
+        width: 48px;
+        font-variant-numeric: tabular-nums;
       }
       .legend {
         display: flex;

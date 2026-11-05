@@ -57,6 +57,24 @@ export interface RoomOutcome {
   ts: string;
 }
 
+export interface CountWindow {
+  today: number;
+  d7: number;
+  d30: number;
+}
+export interface RoomCounts {
+  [room: string]: { [type: string]: CountWindow };
+}
+export interface RoomReliability {
+  [room: string]: { [type: string]: { ok: number; total: number } };
+}
+export interface RoomEstimate {
+  [room: string]: { [type: string]: number };
+}
+export interface MonthlyCounts {
+  [month: string]: { [type: string]: number };
+}
+
 export interface ActiveRoutine {
   name: string;
   type: 'preset' | 'native';
