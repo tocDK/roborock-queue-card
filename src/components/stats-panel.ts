@@ -8,11 +8,13 @@ import {
   RoomCounts,
   RoomReliability,
   RoomEstimate,
+  MonthlyCounts,
   CountWindow,
 } from '../types';
 import { t } from '../localize';
 import { outcomeBadge } from '../clean-outcome';
 import { countsFor, reliabilityFor, estimateChips } from '../clean-log';
+import './monthly-bars';
 import {
   ROOM_AREA,
   CONTEXT_ROOMS,
@@ -50,6 +52,9 @@ export class RqcStatsPanel extends LitElement {
   }
   private _roomEstimate(): RoomEstimate {
     return (this._sensor()?.attributes?.room_estimate as RoomEstimate) || {};
+  }
+  private _monthly(): MonthlyCounts {
+    return (this._sensor()?.attributes?.monthly as MonthlyCounts) || {};
   }
   private _cadence(): { global_days?: number; overrides?: Record<string, number> } | undefined {
     return this._sensor()?.attributes?.cadence as
@@ -264,8 +269,12 @@ export class RqcStatsPanel extends LitElement {
         <p class="note">${t('stats.outcome_note')}</p>
         ${this._table()}
 
-        <h3>${t('stats.per_month')} <span class="avail setup">⚙</span></h3>
-        <p class="note">${t('stats.needs_logging')}</p>
+        <h3>${t('stats.per_month')}</h3>
+        <rqc-monthly-bars
+          .monthly=${this._monthly()}
+          ?dark=${(this.hass as unknown as { themes?: { darkMode?: boolean } })?.themes?.darkMode ??
+          false}
+        ></rqc-monthly-bars>
 
         <h3>${t('stats.per_room_freq')}</h3>
         <p class="note">${t('stats.freq_note')}</p>
@@ -273,7 +282,6 @@ export class RqcStatsPanel extends LitElement {
 
         <div class="legend">
           <span><span class="avail have">✓</span> ${t('stats.legend_available')}</span>
-          <span><span class="avail setup">⚙</span> ${t('stats.legend_setup')}</span>
         </div>
       </div>
     `;
