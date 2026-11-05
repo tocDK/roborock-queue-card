@@ -51,6 +51,12 @@ export interface RoomHistory {
   };
 }
 
+export interface RoomOutcome {
+  outcome: 'ok' | 'error';
+  detail?: string | null;
+  ts: string;
+}
+
 export interface ActiveRoutine {
   name: string;
   type: 'preset' | 'native';

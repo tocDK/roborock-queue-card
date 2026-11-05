@@ -1,8 +1,9 @@
 import { LitElement, html, css, CSSResultGroup, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
-import { RoborockQueueCardConfig, AvailableRoom } from '../types';
+import { RoborockQueueCardConfig, AvailableRoom, RoomOutcome } from '../types';
 import { t } from '../localize';
+import { outcomeBadge } from '../clean-outcome';
 import {
   ROOM_AREA,
   CONTEXT_ROOMS,
@@ -28,6 +29,9 @@ export class RqcStatsPanel extends LitElement {
   }
   private _lastCleaned(): Record<string, string> {
     return (this._sensor()?.attributes?.room_last_cleaned as Record<string, string>) || {};
+  }
+  private _lastOutcome(): Record<string, RoomOutcome> {
+    return (this._sensor()?.attributes?.room_last_outcome as Record<string, RoomOutcome>) || {};
   }
   private _cadence(): { global_days?: number; overrides?: Record<string, number> } | undefined {
     return this._sensor()?.attributes?.cadence as
@@ -103,6 +107,7 @@ export class RqcStatsPanel extends LitElement {
   private _heatmap() {
     const now = new Date();
     const last = this._lastCleaned();
+    const outcome = this._lastOutcome();
     const cadence = this._cadence();
     const rooms = this._availableRooms().filter((r) => ROOM_AREA[r.name]);
     return html`
@@ -111,10 +116,14 @@ export class RqcStatsPanel extends LitElement {
           ${rooms.map((r) => {
             const days = daysSince(last[r.name], now);
             const fresh = freshnessClass(days, effectiveCadence(r.name, cadence));
+            const badge = outcomeBadge(outcome, r.name);
             return html`
               <div class="hroom ${fresh}" style="grid-area:${ROOM_AREA[r.name]}">
                 <span class="hrn">${r.name}</span>
                 <span class="hrd">${this._agoLabel(days)}</span>
+                ${badge?.kind === 'error'
+                  ? html`<span class="herr" title=${badge.detail || t('stats.outcome_error')}>⚠</span>`
+                  : nothing}
               </div>
             `;
           })}
@@ -131,15 +140,27 @@ export class RqcStatsPanel extends LitElement {
   private _table() {
     const now = new Date();
     const last = this._lastCleaned();
+    const outcome = this._lastOutcome();
     const rows = this._availableRooms()
       .map((r) => ({ room: r.name, days: daysSince(last[r.name], now) }))
       .sort((a, b) => (b.days ?? 1e9) - (a.days ?? 1e9));
     return html`
       <table class="stbl">
         <tbody>
-          ${rows.map(
-            (row) => html`
+          ${rows.map((row) => {
+            const badge = outcomeBadge(outcome, row.room);
+            const title = badge
+              ? badge.kind === 'error'
+                ? badge.detail || t('stats.outcome_error')
+                : t('stats.outcome_ok')
+              : '';
+            return html`
               <tr>
+                <td class="r-oc">
+                  ${badge
+                    ? html`<span class="oc ${badge.kind}" title=${title}>${badge.icon}</span>`
+                    : ''}
+                </td>
                 <td class="r-name">${row.room}</td>
                 <td class="r-ago">${this._agoLabel(row.days)}</td>
                 <td class="r-est">
@@ -148,8 +169,8 @@ export class RqcStatsPanel extends LitElement {
                     : '–'}
                 </td>
               </tr>
-            `
-          )}
+            `;
+          })}
         </tbody>
       </table>
     `;
@@ -174,6 +195,7 @@ export class RqcStatsPanel extends LitElement {
         ${this._heatmap()}
 
         <h3>${t('stats.table_title')}</h3>
+        <p class="note">${t('stats.outcome_note')}</p>
         ${this._table()}
 
         <h3>${t('stats.per_month')} <span class="avail setup">⚙</span></h3>
@@ -254,12 +276,21 @@ export class RqcStatsPanel extends LitElement {
         grid-auto-rows: minmax(46px, 1fr);
       }
       .hroom {
+        position: relative;
         border-radius: 10px;
         padding: 8px 10px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         border: 2px solid transparent;
+      }
+      .herr {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        font-size: 12px;
+        line-height: 1;
+        color: var(--warning-color, #ff9800);
       }
       .hrn {
         font-size: 11.5px;
@@ -313,6 +344,21 @@ export class RqcStatsPanel extends LitElement {
         text-align: right;
         white-space: nowrap;
         width: 70px;
+      }
+      .r-oc {
+        width: 20px;
+        text-align: center;
+        padding-right: 0;
+      }
+      .oc {
+        font-size: 13px;
+        font-weight: 800;
+      }
+      .oc.ok {
+        color: var(--label-badge-green, #43a047);
+      }
+      .oc.error {
+        color: var(--warning-color, #ff9800);
       }
       .legend {
         display: flex;

@@ -67,6 +67,9 @@ const translations: Record<string, Record<string, string>> = {
     'stats.legend_available': 'findes nu',
     'stats.legend_setup': 'kræver opsætning',
     'stats.hours_short': 't',
+    'stats.outcome_ok': 'Sidste rengøring lykkedes',
+    'stats.outcome_error': 'Sidste forsøg fejlede',
+    'stats.outcome_note': '✓ lykkedes · ⚠ fejlede',
 
     // Queue panel
     'queue.title': 'Rengøringskø',
@@ -300,6 +303,9 @@ const translations: Record<string, Record<string, string>> = {
     'stats.legend_available': 'available now',
     'stats.legend_setup': 'needs setup',
     'stats.hours_short': 'h',
+    'stats.outcome_ok': 'Last clean succeeded',
+    'stats.outcome_error': 'Last attempt failed',
+    'stats.outcome_note': '✓ succeeded · ⚠ failed',
 
     'queue.title': 'Cleaning Queue',
     'queue.default_mode': 'Default mode for new rooms',
