@@ -9,7 +9,7 @@ import type { HomeAssistant } from 'custom-card-helpers';
 import { RoborockQueueCardConfig, QueueStep, StepProgress, QueueProgress } from './types';
 import { CARD_VERSION, getModeLabel, MODE_ICONS } from './const';
 import { setLanguage, t } from './localize';
-import { computeNeedsAttention, daysSinceLabel, NeedsAttentionRoom } from './needs-attention';
+import { computeNeedsAttention, daysSinceLabel, NeedsAttentionRoom, CadenceAttr } from './needs-attention';
 
 interface ProgressCardConfig {
   type: string;
@@ -63,11 +63,13 @@ export class RoborockQueueProgress extends LitElement {
   }
 
   private _getNeedsAttention(): NeedsAttentionRoom[] {
-    const map = (this.hass?.states[this._config?.queue_sensor]?.attributes
-      ?.room_last_cleaned as Record<string, string>) ?? {};
+    const sensor = this.hass?.states[this._config?.queue_sensor];
+    const map = (sensor?.attributes?.room_last_cleaned as Record<string, string>) ?? {};
+    const cadence = sensor?.attributes?.cadence as CadenceAttr | undefined;
     return computeNeedsAttention(map, new Date(), {
       thresholdDays: this._config.needs_attention_days ?? 7,
       limit: this._config.needs_attention_limit ?? 5,
+      cadence,
     });
   }
 
@@ -103,6 +105,9 @@ export class RoborockQueueProgress extends LitElement {
     const show = this._config.show ?? 'both';
     const showRunning = show !== 'needs' && state !== 'idle';
     const showNeeds = show !== 'running';
+
+    // Needs-only card hides entirely when everything is clean.
+    if (show === 'needs' && this._getNeedsAttention().length === 0) return nothing;
 
     // Running-only card hides entirely when docked (its original behavior).
     if (!showRunning && !showNeeds) return nothing;

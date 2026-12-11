@@ -31,6 +31,27 @@ describe('computeNeedsAttention', () => {
   it('test_empty_input_returns_empty', () => {
     expect(computeNeedsAttention({}, NOW, { thresholdDays: 7, limit: 5 })).toEqual([]);
   });
+  it('test_respects_per_room_override', () => {
+    // Both cleaned 8 days ago. Depot override 21 → not due; Køkken default 7 → due.
+    const out = computeNeedsAttention(
+      { Depot: iso('2026-10-25T12:00:00+01:00'), 'Køkken': iso('2026-10-25T12:00:00+01:00') },
+      NOW, { thresholdDays: 7, limit: 5, cadence: { overrides: { Depot: 21 } } });
+    expect(out.map(r => r.room)).toEqual(['Køkken']);
+  });
+  it('test_respects_global_cadence', () => {
+    // 8 days since, global goal 14 → nothing flagged.
+    const out = computeNeedsAttention(
+      { A: iso('2026-10-25T12:00:00+01:00') },
+      NOW, { thresholdDays: 7, limit: 5, cadence: { global_days: 14 } });
+    expect(out).toEqual([]);
+  });
+  it('test_override_below_default_flags_sooner', () => {
+    // 4 days since; default 7 not due, override 3 → due.
+    const out = computeNeedsAttention(
+      { B: iso('2026-10-29T12:00:00+01:00') },
+      NOW, { thresholdDays: 7, limit: 5, cadence: { overrides: { B: 3 } } });
+    expect(out.map(r => r.room)).toEqual(['B']);
+  });
 });
 
 describe('daysSinceLabel', () => {

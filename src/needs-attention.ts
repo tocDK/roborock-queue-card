@@ -11,22 +11,31 @@ export interface NeedsAttentionRoom {
 
 const MS_PER_DAY = 86_400_000;
 
+/** Per-room cleaning cadence, as exposed on the sensor's `cadence` attribute. */
+export interface CadenceAttr {
+  global_days?: number;
+  overrides?: Record<string, number>;
+}
+
 /**
  * Rank rooms by how long since they were last cleaned.
- * Skips unparseable timestamps, keeps rooms at or over the threshold,
- * sorts worst (most days) first, and caps at `limit`.
+ * Each room's threshold is its own cadence: per-room override, else the global
+ * goal, else `thresholdDays`. Skips unparseable timestamps, keeps rooms at or
+ * over their threshold, sorts worst (most days) first, and caps at `limit`.
  */
 export function computeNeedsAttention(
   roomLastCleaned: Record<string, string>,
   now: Date,
-  opts: { thresholdDays: number; limit: number },
+  opts: { thresholdDays: number; limit: number; cadence?: CadenceAttr },
 ): NeedsAttentionRoom[] {
   const rows: NeedsAttentionRoom[] = [];
   for (const [room, lastCleaned] of Object.entries(roomLastCleaned)) {
     const parsed = new Date(lastCleaned);
     if (Number.isNaN(parsed.getTime())) continue;
     const days = Math.floor((now.getTime() - parsed.getTime()) / MS_PER_DAY);
-    if (days < opts.thresholdDays) continue;
+    const threshold =
+      opts.cadence?.overrides?.[room] ?? opts.cadence?.global_days ?? opts.thresholdDays;
+    if (days < threshold) continue;
     rows.push({ room, lastCleaned, days });
   }
   rows.sort((a, b) => (b.days - a.days) || a.room.localeCompare(b.room));
