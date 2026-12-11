@@ -57,4 +57,13 @@ describe('daysSince', () => {
   it('test_days_since_whole_days', () => {
     expect(daysSince(new Date('2026-10-26T12:00:00+01:00').toISOString(), now)).toBe(7);
   });
+  it('test_days_since_counts_calendar_days_not_24h_blocks', () => {
+    // Cleaned yesterday evening, viewed this morning: under 24 h, but "yesterday".
+    const morning = new Date(2026, 11, 11, 9, 0);
+    expect(daysSince(new Date(2026, 11, 10, 20, 0).toISOString(), morning)).toBe(1);
+    // Two calendar days back, 40 h ago → 2, not 1.
+    expect(daysSince(new Date(2026, 11, 9, 17, 0).toISOString(), morning)).toBe(2);
+    // Earlier the same day → 0.
+    expect(daysSince(new Date(2026, 11, 11, 1, 0).toISOString(), morning)).toBe(0);
+  });
 });

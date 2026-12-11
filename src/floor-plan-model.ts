@@ -45,7 +45,11 @@ export function daysSince(lastCleanedIso: string | undefined, now: Date): number
   if (!lastCleanedIso) return null;
   const t = new Date(lastCleanedIso).getTime();
   if (Number.isNaN(t)) return null;
-  return Math.floor((now.getTime() - t) / MS_PER_DAY);
+  // Calendar days in local time: cleaned last night counts as "yesterday"
+  // even when less than 24 h have passed. Round absorbs DST 23/25 h days.
+  const then = new Date(t);
+  const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((dayStart(now) - dayStart(then)) / MS_PER_DAY);
 }
 
 /** Effective cadence (days) for a room: per-room override, else global, else 7. */
